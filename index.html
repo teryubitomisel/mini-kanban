@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><title>Mini Kanban</title>
+<style>*{margin:0;box-sizing:border-box}body{font-family:system-ui;background:#1a1a2e;color:#eee;padding:1rem}
+.board{display:flex;gap:1rem;overflow-x:auto;padding:1rem 0}
+.column{background:#16213e;border-radius:8px;padding:1rem;min-width:250px;flex:1}
+.column h2{font-size:1rem;margin-bottom:0.8rem;color:#4cc9f0}
+.card{background:#0f3460;padding:0.8rem;border-radius:6px;margin-bottom:0.5rem;cursor:grab;border-left:3px solid #4cc9f0}
+.card:hover{background:#1a4a7a}.card.dragging{opacity:0.5}
+button{background:#4cc9f0;color:#000;border:none;padding:0.4rem 0.8rem;border-radius:4px;cursor:pointer;margin-top:0.5rem}
+input{width:100%;padding:0.4rem;background:#0f3460;border:1px solid #4cc9f0;color:#fff;border-radius:4px;margin-top:0.5rem}
+</style></head><body><h1>Mini Kanban</h1>
+<div class="board" id="board"></div>
+<script>
+let data=JSON.parse(localStorage.getItem("kanban")||JSON.stringify({columns:[{name:"Todo",cards:["Setup project","Design UI"]},{name:"In Progress",cards:["Write tests"]},{name:"Done",cards:["Init repo"]}]}));
+function render(){const board=document.getElementById("board");board.innerHTML="";
+data.columns.forEach((col,ci)=>{const div=document.createElement("div");div.className="column";div.innerHTML="<h2>"+col.name+" ("+col.cards.length+")</h2>";
+col.cards.forEach((card,i)=>{const c=document.createElement("div");c.className="card";c.draggable=true;c.textContent=card;
+c.ondragstart=e=>{e.dataTransfer.setData("text",JSON.stringify({ci,i}));c.classList.add("dragging")};c.ondragend=()=>c.classList.remove("dragging");div.appendChild(c)});
+div.ondragover=e=>e.preventDefault();div.ondrop=e=>{const{ci:fromCol,i:fromIdx}=JSON.parse(e.dataTransfer.getData("text"));
+const card=data.columns[fromCol].cards.splice(fromIdx,1)[0];data.columns[ci].cards.push(card);save();render()};
+const inp=document.createElement("input");inp.placeholder="+ Add card";inp.onkeydown=e=>{if(e.key==="Enter"&&inp.value){col.cards.push(inp.value);save();render()}};
+div.appendChild(inp);board.appendChild(div)})}
+function save(){localStorage.setItem("kanban",JSON.stringify(data))}render();
+</script></body></html>
